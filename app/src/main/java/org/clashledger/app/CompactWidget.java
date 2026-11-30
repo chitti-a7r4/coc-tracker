@@ -7,7 +7,10 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.BitmapDrawable;
+import android.util.LruCache;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -65,6 +68,10 @@ public final class CompactWidget {
                 tile.setOnClickPendingIntent(R.id.compact_tile,PendingIntent.getActivity(c,80,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
                 row.addView(R.id.compact_line,tile);
             }
+            for (int column = visible - start; column < layout.columns; column++) {
+                RemoteViews spacer = new RemoteViews(c.getPackageName(), R.layout.widget_compact_spacer);
+                row.addView(R.id.compact_line, spacer);
+            }
             root.addView(R.id.compact_grid,row);
         }
         int more=ordered.size()-visible;
@@ -78,11 +85,53 @@ public final class CompactWidget {
         paint.setColor(DisplaySettings.oled(c)?0xFF303030:0xFF3B4A5F);RectF bounds=new RectF(3,3,81,81);canvas.drawOval(bounds,paint);
         paint.setColor(u.group.equals("Laboratory")||u.group.equals("Star Laboratory")?0xFFBBA3EF:u.group.equals("Pets")?0xFF83CEDD:0xFF94DDAA);
         paint.setStrokeCap(Paint.Cap.ROUND);canvas.drawArc(bounds,-90,360f*progress/1000,false,paint);
-        Drawable art=c.getDrawable(Artwork.forUpgrade(c,u));if(art!=null){
-            float scale=Math.min(62f/Math.max(1,art.getIntrinsicWidth()),62f/Math.max(1,art.getIntrinsicHeight()));
-            int w=Math.round(art.getIntrinsicWidth()*scale),h=Math.round(art.getIntrinsicHeight()*scale);art.setBounds(42-w/2,42-h/2,42+(w+1)/2,42+(h+1)/2);art.draw(canvas);
-        }
+        Bitmap icon = centeredIcon(c, Artwork.forUpgrade(c, u));
+        canvas.drawBitmap(icon, null, new Rect(0, 0, 84, 84), null);
         return bitmap;
+    }
+
+    // Cache only the artwork. The ring changes as the timer advances.
+    private static final LruCache<Integer, Bitmap> icons = new LruCache<>(32);
+
+    static Bitmap centeredIcon(Context context, int resource) {
+        Bitmap cached = icons.get(resource);
+        if (cached != null) return cached;
+        Drawable drawable = context.getDrawable(resource);
+        Bitmap result = Bitmap.createBitmap(84, 84, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(result);
+        if (drawable instanceof BitmapDrawable) {
+            Bitmap source = ((BitmapDrawable) drawable).getBitmap();
+            if (source.getConfig() == Bitmap.Config.HARDWARE) source = source.copy(Bitmap.Config.ARGB_8888, false);
+            int width = source.getWidth(), height = source.getHeight();
+            int[] pixels = new int[width];
+            Rect visible = new Rect(width, height, 0, 0);
+            for (int y = 0; y < height; y++) {
+                source.getPixels(pixels, 0, width, 0, y, width, 1);
+                for (int x = 0; x < width; x++) {
+                    if ((pixels[x] >>> 24) < 16) continue;
+                    visible.left = Math.min(visible.left, x);
+                    visible.right = Math.max(visible.right, x + 1);
+                    visible.top = Math.min(visible.top, y);
+                    visible.bottom = Math.max(visible.bottom, y + 1);
+                }
+            }
+            if (!visible.isEmpty()) {
+                float scale = 66f / Math.max(visible.width(), visible.height());
+                float halfWidth = visible.width() * scale / 2;
+                float halfHeight = visible.height() * scale / 2;
+                // Keep square portrait corners inside the circular frame.
+                android.graphics.Path inset = new android.graphics.Path();
+                inset.addCircle(42, 42, 35, android.graphics.Path.Direction.CW);
+                canvas.clipPath(inset);
+                RectF target = new RectF(42 - halfWidth, 42 - halfHeight, 42 + halfWidth, 42 + halfHeight);
+                canvas.drawBitmap(source, visible, target, new Paint(Paint.FILTER_BITMAP_FLAG));
+            }
+        } else if (drawable != null) {
+            drawable.setBounds(10, 10, 74, 74);
+            drawable.draw(canvas);
+        }
+        icons.put(resource, result);
+        return result;
     }
     private CompactWidget() { }
 }

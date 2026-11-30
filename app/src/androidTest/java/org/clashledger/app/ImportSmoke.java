@@ -54,6 +54,18 @@ public final class ImportSmoke extends Instrumentation {
                 finally{android.content.SharedPreferences.Editor edit=accounts.edit();if(before==null)edit.remove("book");else edit.putString("book",before);if(!edit.commit())throw new AssertionError("Failed to restore saved villages");}
                 Upgrade home=new Upgrade("h","Cannon","Builders",1,60000,0),base=new Upgrade("b","Cannon","Builder Base",1,60000,0);
                 if(Artwork.forUpgrade(getTargetContext(),home)!=R.drawable.art_1000008||Artwork.forUpgrade(getTargetContext(),base)!=R.drawable.art_1000044)throw new AssertionError("Cannon artwork is not village-specific");
+                for (int art : new int[]{R.drawable.art_1000008, R.drawable.art_4000007, R.drawable.art_103000013}) {
+                    android.graphics.Bitmap icon = CompactWidget.centeredIcon(getTargetContext(), art);
+                    android.graphics.Rect visible = new android.graphics.Rect();
+                    for (int y = 0; y < icon.getHeight(); y++) {
+                        for (int x = 0; x < icon.getWidth(); x++) {
+                            if ((icon.getPixel(x, y) >>> 24) >= 16) visible.union(x, y, x + 1, y + 1);
+                        }
+                    }
+                    if (Math.abs(visible.exactCenterX() - 42) > 2 || Math.abs(visible.exactCenterY() - 42) > 2
+                        || Math.max(visible.width(), visible.height()) < 62)
+                        throw new AssertionError("Compact icon alignment: " + visible);
+                }
                 BoostState boosts=new BoostState();boosts.ends[2]=10000;
                 if(Artwork.boost(boosts,0,1000)!=R.drawable.art_builder_bite)throw new AssertionError("Builder Bite artwork mismatch");
             });
