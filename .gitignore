@@ -10,3 +10,6 @@ dist/
 
 # Personal posting drafts and unpublished development notes
 .local-notes/
+
+# Local Andromity agent configuration and run metadata
+.andromity/

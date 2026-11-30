@@ -34,7 +34,7 @@ JSON is simply the text export supplied by the game; you do not need to edit it.
 
 You can keep **multiple villages** on the same device. An import updates the village with the matching player tag, or adds a new one. Other villages are kept. Reusing the same export does not restart timers or add duplicate accounts.
 
-Tap **Switch village** on the overview card, or open **Settings → Switch / manage villages**. Each village keeps its own timers, potions, helpers and event adjustments. All widgets follow the selected village. With two or more saved villages, tap the **⇄ switch button beside refresh** on either widget layout to cycle through accounts directly on your home screen—no need to open the app. Reminders continue for all saved villages and include the village name; tapping one opens that village.
+Tap **Switch village** on the overview card, or open **Settings → Switch / manage villages**. Each village keeps its own timers, potions, helpers and event adjustments. The single-village widget follows the selected village. With two or more saved villages, tap the **⇄ switch button beside refresh** on either widget layout to cycle through accounts directly on your home screen—no need to open the app. Reminders continue for all saved villages and include the village name; tapping one opens that village.
 
 Use **Manage villages** to remove a saved village or add an empty one for manual tracking. Removing a local village does not change anything in the game. Your existing village is migrated automatically when updating from earlier versions.
 
@@ -48,7 +48,11 @@ Resize the widget to fit your home screen. The default **detailed list** scrolls
 
 Prefer a smaller tile? Open **Settings → Appearance & widget layout → Compact icon-grid widget**. Each upgrade gets its game icon, a progress ring and one countdown. The grid does not scroll; it fits whole tiles to the widget size and shows **+N more** when space runs out. Ongoing upgrades come first. Tap an icon to edit that timer, or tap the footer to open the full queue. Resize the widget to show more icons.
 
-The compact layout preference applies to all Clash Ledger widgets. Rings refresh with the widget; Clock countdowns tick between refreshes.
+Choose **Next Upgrades Across All Villages** in the widget picker for a list of the five soonest active timers across your saved accounts. Each row shows the village, upgrade and remaining time. You can also add it from the lock-screen widget picker on devices that offer one.
+
+Enable **Settings → Appearance & widget layout → Separate Home Village and Builder Base in widgets** to group the two bases with extra spacing in the single-village widget. The all-villages widget keeps chronological order and draws a line when consecutive upgrades belong to different base types.
+
+The compact layout preference applies to the single-village widget. Rings refresh with the widget; Clock countdowns tick between refreshes.
 
 ### 3. Choose your countdown style
 
@@ -69,6 +73,13 @@ Open **Settings → Appearance & widget layout** and enable **Pure black · OLED
 ### 5. Check the next research slot
 
 The overview’s third summary card is now **Next lab**, replacing the old Ready count. It shows the normal Laboratory slot’s next completion, including boosts and helpers. On the Builder Base tab it follows the **Star Laboratory**. Temporary Goblin research is tracked separately and does not make the normal lab look occupied.
+
+## New in 1.5.0
+
+- **Next Upgrades Across All Villages** shows your five soonest timers. You can also separate Home Village and Builder Base entries in widget appearance settings.
+- Crafted module timers for **Hot Candle**, **Hero Hunter**, and **Cake-A-Pult** show the defense artwork and module name. The update recognizes existing imported timers with generated labels.
+
+[Full 1.5.0 release notes](docs/RELEASE_1.5.0.md)
 
 ## New in 1.4.0
 

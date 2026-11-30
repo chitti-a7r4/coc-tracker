@@ -52,7 +52,9 @@ public final class Ledger {
             JSONObject o=rows.getJSONObject(i);
             Upgrade u=new Upgrade(o.getString("id"),o.getString("name"),o.getString("group"),o.getInt("level"),o.getLong("work"),o.getLong("anchor"));
             u.boosts=boosts;u.helperLevel=o.optInt("helperLevel");u.helperEnd=o.optLong("helperEnd");u.helperNext=o.optLong("helperNext");u.helperRecurrent=o.optBoolean("helperRecurrent");
-            u.goblin=o.optBoolean("goblin");u.total=o.getLong("total");u.itemId=o.optString("itemId");upgrades.add(u);
+            u.goblin=o.optBoolean("goblin");u.total=o.getLong("total");u.itemId=o.optString("itemId");
+            CraftedDefense.resolveLabel(u);
+            upgrades.add(u);
         }
     }
     private JSONObject snapshot() throws JSONException {
@@ -68,7 +70,7 @@ public final class Ledger {
             catch(JSONException e) { throw new IllegalStateException("Could not save village",e); } }
     }
     public static List<Ledger> all(Context c) {
-        synchronized(LOCK) { try { List<Ledger> result=new ArrayList<>();for(String id:book(c).ids())result.add(new Ledger(c,id));return result; }
+        synchronized(LOCK) { try { List<Ledger> result=new ArrayList<>();AccountBook accounts=book(c);for(String id:accounts.ids())result.add(new Ledger(c,id,accounts.get(id)));return result; }
             catch(JSONException e) { throw new IllegalStateException(e); } }
     }
     public static boolean select(Context c,String id) {

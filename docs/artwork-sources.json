@@ -268,5 +268,9 @@
   "art_4000204": "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/6da8ce864afe2b4510d3342e1c7374e48d7f5a49/assets/troops/pekka_titan_squad/icon.webp",
   "art_4000205": "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/6da8ce864afe2b4510d3342e1c7374e48d7f5a49/assets/troops/dragons_squad/icon.webp",
   "art_4000206": "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/6da8ce864afe2b4510d3342e1c7374e48d7f5a49/assets/troops/baby_dragon_squad/icon.webp",
-  "art_26000153": "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/6da8ce864afe2b4510d3342e1c7374e48d7f5a49/assets/spells/heroic_spell.webp"
+  "art_26000153": "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/6da8ce864afe2b4510d3342e1c7374e48d7f5a49/assets/spells/heroic_spell.webp",
+  "art_1000097": "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/996a639ec887560bead815f76bc3942d1c931930/assets/buildings/home-village/crafting_station/level_1.webp",
+  "art_103000011": "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/996a639ec887560bead815f76bc3942d1c931930/assets/buildings/seasonal-defense/hot_candle/level_1.webp",
+  "art_103000012": "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/996a639ec887560bead815f76bc3942d1c931930/assets/buildings/seasonal-defense/hero_hunter/level_1.webp",
+  "art_103000013": "https://raw.githubusercontent.com/ClashKingInc/ClashKingAssets/996a639ec887560bead815f76bc3942d1c931930/assets/buildings/seasonal-defense/cake-a-pult/level_1.webp"
 }

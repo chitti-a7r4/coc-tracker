@@ -141,6 +141,21 @@ public class VillageImportTest {
         assertTrue(first.wallRemaining(data.timestamp,data.boostUntil)<first.work);
         assertEquals(first.id,new VillageImport(root.toString(),names(),data.timestamp).upgrades.stream().filter(u->u.id.contains(":type:103000011")).findFirst().get().id);
     }
+    @Test public void cakeAPultGoblinModuleGetsNameAndDefenseArtwork() throws Exception {
+        JSONObject root = reported();
+        JSONObject building = root.getJSONArray("buildings").getJSONObject(4);
+        JSONObject type = building.getJSONArray("types").getJSONObject(2);
+        type.put("extra", true);
+        type.getJSONArray("modules").getJSONObject(2).put("timer", 5400);
+        VillageImport data = new VillageImport(root.toString(), names(), 1793701231000L);
+        Upgrade module = data.upgrades.stream().filter(u -> "102000041".equals(u.itemId)).findFirst().get();
+        assertEquals("Cake-A-Pult · Explosion Damage", module.name);
+        assertTrue(module.goblin);
+        assertEquals(R.drawable.art_103000013, Artwork.forUpgrade(null, module));
+        module.name = "My custom label";
+        CraftedDefense.resolveLabel(module);
+        assertEquals("My custom label", module.name);
+    }
     @Test public void optionalNameAndBuilderHallCapacity() throws Exception {
         JSONObject root=reported();root.put("name","Test village");
         root.put("buildings2",new org.json.JSONArray().put(new JSONObject().put("data",1000034).put("lvl",5)));

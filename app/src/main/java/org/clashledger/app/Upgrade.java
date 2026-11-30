@@ -38,6 +38,7 @@ public final class Upgrade {
         this.work = work; this.total = work; this.anchor = anchor;
     }
     public boolean isForge() { return group.equals("Forge")||group.equals("Auto Forge"); }
+    public boolean isBuilderBase() { return "Builder Base".equals(group) || "Star Laboratory".equals(group); }
     public boolean occupiesBuilder() { return isBuilder()||group.equals("Forge"); }
     public boolean isBuilder() { return group.equals("Builders"); }
     public long remaining(long now, long boostUntil) {

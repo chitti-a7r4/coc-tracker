@@ -19,6 +19,7 @@ public final class UpgradeWidget extends AppWidgetProvider {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, UpgradeWidget.class));
         for (int id : ids) render(context, manager, id);
+        UpcomingWidget.refresh(context);
         scheduleNext(context, ids.length > 0);
     }
     @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) {

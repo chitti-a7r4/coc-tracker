@@ -38,10 +38,20 @@ public final class CompactWidget {
         root.setTextViewText(R.id.widget_meta,ledger.busy(now)+"/"+ledger.builders+" builders · Lab "+(research==0?"available":Upgrade.duration(research)));
         List<Upgrade> ordered=new ArrayList<>(ledger.upgrades);
         ordered.sort(Comparator.comparingLong(u->{long left=u.wallRemaining(now,ledger.boostUntil);return left==0?Long.MAX_VALUE:left;}));
-        int visible=layout.visible(ordered.size());root.removeAllViews(R.id.compact_grid);
-        for(int start=0;start<visible;start+=layout.columns) {
+        boolean separate = DisplaySettings.separateBases(c);
+        if (separate) ordered.sort(Comparator.comparing(Upgrade::isBuilderBase));
+        int visible=0;root.removeAllViews(R.id.compact_grid);
+        for (int line = 0; line < layout.rows && visible < ordered.size(); line++) {
+            int start = visible;
+            boolean base = ordered.get(start).isBuilderBase();
             RemoteViews row=new RemoteViews(c.getPackageName(),R.layout.widget_compact_row);
-            for(int i=start;i<Math.min(start+layout.columns,visible);i++) {
+            if (separate && start > 0 && base != ordered.get(start - 1).isBuilderBase()) {
+                int gap = Math.round(6 * c.getResources().getDisplayMetrics().density);
+                row.setViewPadding(R.id.compact_line, 0, gap, 0, 0);
+            }
+            for(int i=start;i<Math.min(start+layout.columns,ordered.size());i++) {
+                if (separate && ordered.get(i).isBuilderBase() != base) break;
+                visible++;
                 Upgrade u=ordered.get(i);long left=u.wallRemaining(now,ledger.boostUntil);
                 RemoteViews tile=new RemoteViews(c.getPackageName(),R.layout.widget_compact_tile);
                 tile.setImageViewBitmap(R.id.compact_art,portrait(c,u,u.progress(now,ledger.boostUntil)));
@@ -57,7 +67,7 @@ public final class CompactWidget {
             }
             root.addView(R.id.compact_grid,row);
         }
-        int more=layout.overflow(ordered.size());
+        int more=ordered.size()-visible;
         root.setTextViewText(R.id.footer,more>0?"+"+more+" more · tap to view all":visible==0?"No upgrades · tap to add":"Tap an icon to manage · "+visible+" upgrades");
         manager.updateAppWidget(id,root);
     }

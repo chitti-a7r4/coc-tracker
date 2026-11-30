@@ -556,9 +556,14 @@ public final class MainActivity extends Activity {
         CheckBox black=new CheckBox(this);black.setText("Pure black · OLED");black.setTextColor(ink);black.setChecked(DisplaySettings.oled(this));f.addView(black);
         f.addView(text("Black backgrounds in the app and widgets, with readable borders and colored progress.",12,muted,false));space(f,14);
         CheckBox compact=new CheckBox(this);compact.setText("Compact icon-grid widget");compact.setTextColor(ink);compact.setChecked(DisplaySettings.compactWidget(this));f.addView(compact);
+        CheckBox separate = new CheckBox(this);
+        separate.setText("Separate Home Village and Builder Base in widgets");
+        separate.setTextColor(ink);
+        separate.setChecked(DisplaySettings.separateBases(this));
+        f.addView(separate);
         f.addView(text("Progress rings on upgrade icons, without scrolling. Resize to fit more icons. Any overflow is shown as a more count. Turn off for the detailed list.",12,muted,false));
         new AlertDialog.Builder(this).setTitle("Appearance & widget layout").setView(f).setNegativeButton("Cancel",null).setPositiveButton("Save",(d,w)->{
-            getSharedPreferences("display",0).edit().putBoolean("oled",black.isChecked()).putBoolean("compactWidget",compact.isChecked()).apply();
+            getSharedPreferences("display",0).edit().putBoolean("oled",black.isChecked()).putBoolean("compactWidget",compact.isChecked()).putBoolean("separateBases",separate.isChecked()).apply();
             UpgradeWidget.refresh(this);recreate();
         }).show();
     }
@@ -570,7 +575,7 @@ public final class MainActivity extends Activity {
         }).setPositiveButton("Import another",(d,w)->importJson()).setNeutralButton("Manage villages",(d,w)->manageAccounts()).setNegativeButton("Close",null).show();
     }
     private void manageAccounts() {
-        LinearLayout f=form();f.addView(text("Widgets show the selected village. Reminders continue for all saved villages. Imports update only the matching player tag.",13,muted,false));
+        LinearLayout f=form();f.addView(text("The village widget shows the selected account. Next Upgrades shows all villages. Reminders continue for all saved villages. Imports update only the matching player tag.",13,muted,false));
         ScrollView scroll=new ScrollView(this);scroll.addView(f);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Manage saved villages").setView(scroll).setNegativeButton("Close",null).create();
         for(Ledger saved:Ledger.all(this))f.addView(button("Remove "+saved.village,()->{
@@ -680,7 +685,11 @@ public final class MainActivity extends Activity {
     }
     private void pinWidget() {
         AppWidgetManager m=getSystemService(AppWidgetManager.class);
-        if(m.isRequestPinAppWidgetSupported()) m.requestPinAppWidget(new ComponentName(this,UpgradeWidget.class),null,null);
+        if(m.isRequestPinAppWidgetSupported()) new AlertDialog.Builder(this)
+            .setTitle("Add widget")
+            .setItems(new String[]{"Selected village",getString(R.string.upcoming_widget_name)},(dialog, which) ->
+                m.requestPinAppWidget(new ComponentName(this, which == 0 ? UpgradeWidget.class : UpcomingWidget.class),null,null))
+            .show();
         else new AlertDialog.Builder(this).setTitle("Add your widget").setMessage("Long-press an empty area on your home screen, choose Widgets, then select Clash Ledger.").setPositiveButton("Got it",null).show();
     }
 }

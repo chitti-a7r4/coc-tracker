@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+    android:orientation="vertical" android:gravity="center_vertical">
+    <TextView android:id="@+id/base_divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="#526174" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@id/village" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:includeFontPadding="false" android:textColor="#BAC7D6" android:textSize="11sp" />
+            <TextView android:id="@id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="13sp" />
+        </LinearLayout>
+        <Chronometer android:id="@id/countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="6dp" android:textSize="12sp" android:textColor="#A9DFB5" />
+    </LinearLayout>
+</LinearLayout>

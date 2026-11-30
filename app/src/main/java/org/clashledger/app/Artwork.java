@@ -248,6 +248,10 @@ public final class Artwork {
     }
     public static int forUpgrade(Context context, Upgrade u) {
         if ("Town Hall".equals(u.name)) return townHall(context, u.level);
+        CraftedDefense defense = CraftedDefense.fromPath(u.id);
+        if (defense != null) return defense.artwork;
+        if (u.id != null && u.id.contains(":module:")) return R.drawable.art_1000097;
+        if ("Crafting Station".equals(u.name)) return R.drawable.art_1000097;
         if(u.isForge())return R.drawable.art_capital_gold;
         if(u.group.equals("Builder Base")||u.group.equals("Star Laboratory")) {
             switch(u.name) {

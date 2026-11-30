@@ -61,7 +61,7 @@ Use a test emulator. ConvenienceSmoke temporarily changes preferences/accounts a
 - A real active Pet Potion export is still needed to confirm its export key. Manual recording is available. Other boost combinations have synthetic coverage.
 - Apprentice/Lab Assistant active sessions use exported data; future repeated sessions are optional estimates. Other helpers are not modeled.
 - Event multipliers are manual. Exported timers may already include discounts, which must not be applied again.
-- Unknown IDs retain editable placeholder names and fallback artwork. Artwork may depict a different level. Helper Hut, Crafting Station and some other items still lack matching art.
+- Unknown IDs retain editable placeholder names and fallback artwork. Artwork may depict a different level. Helper Hut and some other items still lack matching art.
 - Progress starts from remaining work at import, not an upgrade-duration catalogue.
 - Notifications may be delayed by device restrictions. Physical custom-audio playback, persisted document permissions on OEM devices and Do Not Disturb need real-device testing.
 - Clipboard suggestions read only when focused and opted in. Dismissal history is bounded to 64 export identities. Import remains explicit.

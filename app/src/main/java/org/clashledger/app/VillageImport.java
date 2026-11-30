@@ -98,9 +98,10 @@ public final class VillageImport {
         long id = number(item,"data",1,Integer.MAX_VALUE);
         int level = (int) number(item,"lvl",0,999);
         String name = prefix + names.optString(String.valueOf(id), "Item " + id);
-        if (!names.has(String.valueOf(id))) warnings.add("Unknown item " + id + " kept with its ID; you can rename it.");
         Upgrade u = new Upgrade("import:" + path, name, group, level+1, seconds*1000L, timestamp);
         u.itemId = String.valueOf(id);
+        CraftedDefense.resolveLabel(u);
+        if (!names.has(u.itemId) && u.name.equals(name)) warnings.add("Unknown item " + id + " kept with its ID; you can rename it.");
         u.goblin = extra(item);
         u.boosts=boosts;
         long helperSeconds=item.has("helper_timer")?number(item,"helper_timer",0,3600):0;

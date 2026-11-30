@@ -36,9 +36,15 @@ public final class WidgetRowsService extends RemoteViewsService {
         LootSettings lootSettings = new LootSettings(context);
         List<Upgrade> ordered = new ArrayList<>(ledger.upgrades);
         ordered.sort(java.util.Comparator.comparingLong(u -> u.wallRemaining(now, ledger.boostUntil)));
-        for (String group : Upgrade.GROUPS) {
+        boolean separate = DisplaySettings.separateBases(context);
+        String[] groups = separate ? new String[]{"Builders","Laboratory","Pets","Forge","Auto Forge","Builder Base","Star Laboratory"} : Upgrade.GROUPS;
+        for (String group : groups) {
             RemoteViews section = new RemoteViews(pkg, R.layout.widget_section);
             section.setTextViewText(R.id.section, group.toUpperCase(java.util.Locale.ROOT) + (group.equals("Builders") ? "  " + ledger.busy(now) + "/" + ledger.builders + (ledger.goblins(now) > 0 ? " + Goblin" : "") : ""));
+            if (separate && group.equals("Builder Base")) {
+                int gap = Math.round(20 * context.getResources().getDisplayMetrics().density);
+                section.setViewPadding(R.id.section, 0, gap, 0, gap / 4);
+            }
             section.setOnClickFillInIntent(R.id.section, new Intent()); rows.add(section);
             boolean any = false;
             for (Upgrade u : ordered) {

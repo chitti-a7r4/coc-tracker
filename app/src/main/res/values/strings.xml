@@ -1,1 +1,3 @@
-<resources><string name="widget_description">Builders, lab and pets with live countdowns and Builder Potion boosts.</string></resources>
+<resources><string name="widget_description">Builders, lab and pets with live countdowns and Builder Potion boosts.</string>    <string name="upcoming_widget_name">Next Upgrades Across All Villages</string>
+    <string name="upcoming_empty">No upcoming upgrades across your villages</string>
+</resources>
