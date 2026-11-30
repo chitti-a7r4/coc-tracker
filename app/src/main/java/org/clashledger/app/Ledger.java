@@ -14,6 +14,7 @@ public final class Ledger {
     public int builders = 6, baseBuilders = 2, townHall;
     public long boostUntil, importedAt;
     public BoostState boosts = new BoostState();
+    public StarBonus starBonus = new StarBonus();
     public String playerTag = "";
     private static final Object LOCK=new Object();
     private final Context context;
@@ -47,7 +48,7 @@ public final class Ledger {
     private void read(JSONObject saved) throws JSONException {
         village=saved.optString("village","My village");townHall=saved.optInt("townHall");builders=saved.optInt("builders",6);baseBuilders=saved.optInt("baseBuilders",2);
         importedAt=saved.optLong("importedAt");playerTag=saved.optString("playerTag");boostUntil=saved.optLong("boostUntil");
-        boosts=BoostState.read(saved.optJSONObject("boosts"));JSONArray rows=saved.optJSONArray("upgrades");if(rows==null)rows=new JSONArray();
+        boosts=BoostState.read(saved.optJSONObject("boosts"));starBonus=StarBonus.read(saved.optJSONObject("starBonus"));JSONArray rows=saved.optJSONArray("upgrades");if(rows==null)rows=new JSONArray();
         for(int i=0;i<rows.length();i++) {
             JSONObject o=rows.getJSONObject(i);
             Upgrade u=new Upgrade(o.getString("id"),o.getString("name"),o.getString("group"),o.getInt("level"),o.getLong("work"),o.getLong("anchor"));
@@ -63,7 +64,7 @@ public final class Ledger {
             .put("helperLevel",u.helperLevel).put("helperEnd",u.helperEnd).put("helperNext",u.helperNext).put("helperRecurrent",u.helperRecurrent)
             .put("goblin",u.goblin).put("work",u.work).put("total",u.total).put("anchor",u.anchor).put("itemId",u.itemId));
         return new JSONObject().put("village",village).put("townHall",townHall).put("builders",builders).put("baseBuilders",baseBuilders).put("playerTag",playerTag)
-            .put("importedAt",importedAt).put("boostUntil",boostUntil).put("boosts",boosts.json()).put("upgrades",rows);
+            .put("importedAt",importedAt).put("boostUntil",boostUntil).put("boosts",boosts.json()).put("starBonus",starBonus.json()).put("upgrades",rows);
     }
     public void save() {
         synchronized(LOCK) { try { AccountBook b=book(context);b.put(profileId,snapshot());persist(context,b); }

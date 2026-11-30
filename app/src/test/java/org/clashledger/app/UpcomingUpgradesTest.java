@@ -21,4 +21,14 @@ public class UpcomingUpgradesTest {
         assertEquals(5000, queue.entries.get(0).remaining);
         for (int i = 1; i < 5; i++) assertEquals("Village " + i, queue.entries.get(i).village);
     }
+
+    @Test public void preservesProfileIdForRowDeepLinks() {
+        UpcomingUpgrades queue = new UpcomingUpgrades();
+        long now = 1000000;
+        Upgrade king = new Upgrade("king-id", "Barbarian King", "Builders", 80, 60000, now);
+        queue.addVillage("profile-123", "Main", Collections.singletonList(king), 0, now);
+        assertEquals(1, queue.entries.size());
+        assertEquals("profile-123", queue.entries.get(0).profileId);
+        assertEquals("king-id", queue.entries.get(0).upgrade.id);
+    }
 }

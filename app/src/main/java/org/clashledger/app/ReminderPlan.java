@@ -35,6 +35,12 @@ public final class ReminderPlan {
         return events(upgrades,village,boostUntil,now,categories,potion,s,0);
     }
     public static List<Event> events(List<Upgrade> upgrades,String village,long boostUntil,long now,Set<String> categories,boolean potion,BoostState s,int leadMinutes) {
+        return events(upgrades,village,boostUntil,now,categories,potion,false,s,leadMinutes);
+    }
+    public static List<Event> events(List<Upgrade> upgrades,String village,long boostUntil,long now,Set<String> categories,boolean potion,boolean helper,BoostState s,int leadMinutes) {
+        return events(upgrades,village,boostUntil,now,categories,potion,helper,false,s,null,leadMinutes);
+    }
+    public static List<Event> events(List<Upgrade> upgrades,String village,long boostUntil,long now,Set<String> categories,boolean potion,boolean helper,boolean starBonus,BoostState s,StarBonus star,int leadMinutes) {
         long lead=Math.max(0,Math.min(1440,leadMinutes))*60000L;
         List<Event> result=new ArrayList<>();
         for(Upgrade u:upgrades) if(categories.contains(u.group)) {
@@ -46,6 +52,20 @@ public final class ReminderPlan {
         if(potion) {
             for(int i=0;i<s.ends.length;i++)if(s.ends[i]>0)result.add(new Event(village+"|"+BoostState.KEYS[i]+"|"+s.ends[i],BoostState.NAMES[i]+" finished","Boost window ended.",Math.max(0,s.ends[i]-now)));
             if(s.eventEnd>0&&s.eventRate>1)result.add(new Event(village+"|event|"+s.eventEnd,"Event adjustment finished","Manual event speed window ended.",Math.max(0,s.eventEnd-now)));
+        }
+        if(helper) {
+            long ready=s.nextHelperReady(upgrades,now,boostUntil);
+            if(ready>0)result.add(new Event(village+"|helper|"+ready,"Helpers are ready","All village helpers are available again.",Math.max(0,ready-now)));
+        }
+        if(starBonus && star!=null && star.enabled && star.nextAt>0 && star.stored<StarBonus.MAX_STACK) {
+            int maxEarnable=StarBonus.MAX_STACK-Math.max(0,star.stored);
+            for(int step=0;step<maxEarnable;step++) {
+                long at=star.nextAt+step*StarBonus.PERIOD_MS;
+                int after=Math.min(StarBonus.MAX_STACK,Math.max(0,star.stored)+step+1);
+                String title=after>=StarBonus.MAX_STACK?"Star Bonus stack full (2/2)":"Star Bonus ready ("+after+"/2)";
+                String detail=after>=StarBonus.MAX_STACK?"Claim a Star Bonus in-game so you don't miss the next cycle.":"A daily Star Bonus is ready to earn.";
+                result.add(new Event(village+"|star|"+at,title,detail,Math.max(0,at-now)));
+            }
         }
         return result;
     }

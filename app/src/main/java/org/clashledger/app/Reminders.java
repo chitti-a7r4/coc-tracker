@@ -46,7 +46,7 @@ public final class Reminders {
             while(keys.hasNext()) { String key=keys.next(); previous.put(key,saved.getLong(key)); }
         } catch(org.json.JSONException ignored) { /* Rebuild an invalid schedule from the saved village. */ }
         java.util.List<ReminderPlan.Event> events=new java.util.ArrayList<>();
-        for(Ledger ledger:Ledger.all(c))for(ReminderPlan.Event e:ReminderPlan.events(ledger.upgrades,ledger.profileId,ledger.boostUntil,now,settings.categories,settings.potion,ledger.boosts,settings.leadMinutes))
+        for(Ledger ledger:Ledger.all(c))for(ReminderPlan.Event e:ReminderPlan.events(ledger.upgrades,ledger.profileId,ledger.boostUntil,now,settings.categories,settings.potion,settings.helper,settings.starBonus,ledger.boosts,ledger.starBonus,settings.leadMinutes))
             if(!ledger.profileId.equals(quietProfile)||e.remaining>0)
                 events.add(new ReminderPlan.Event(e.key,e.title,ledger.village+" · "+e.detail,e.remaining));
         ReminderPlan plan=new ReminderPlan(events,previous,now,deliverDue);

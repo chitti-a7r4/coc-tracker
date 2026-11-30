@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public final class ReminderSettings {
-    public boolean enabled, vibration, potion;
+    public boolean enabled, vibration, potion, helper, starBonus;
     public String mode;
     public int leadMinutes;
     public Set<String> categories;
@@ -17,13 +17,16 @@ public final class ReminderSettings {
         enabled=prefs.getBoolean("enabled",false);
         vibration=prefs.getBoolean("vibration",true);
         potion=prefs.getBoolean("potion",true);
+        helper=prefs.getBoolean("helper",true);
+        starBonus=prefs.getBoolean("starBonus",true);
         leadMinutes=Math.max(0,Math.min(1440,prefs.getInt("leadMinutes",0)));
         mode=prefs.getString("mode","notification");
         categories=new HashSet<>(prefs.getStringSet("categories",new HashSet<>(Arrays.asList(Upgrade.GROUPS))));
     }
     public void save() {
         prefs.edit().putBoolean("enabled",enabled).putBoolean("vibration",vibration).putBoolean("potion",potion)
-            .putInt("leadMinutes",leadMinutes).putString("mode",mode).putStringSet("categories",new HashSet<>(categories)).apply();
+            .putBoolean("helper",helper).putBoolean("starBonus",starBonus).putInt("leadMinutes",leadMinutes).putString("mode",mode)
+            .putStringSet("categories",new HashSet<>(categories)).apply();
     }
     public String soundUri() { return prefs.getString("sound_"+mode,""); }
     public void setSoundUri(String value) { prefs.edit().putString("sound_"+mode,value).apply(); }

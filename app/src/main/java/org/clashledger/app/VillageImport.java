@@ -44,11 +44,14 @@ public final class VillageImport {
         JSONArray helpers=root.optJSONArray("helpers");
         if(helpers!=null)for(int i=0;i<helpers.length();i++) {
             JSONObject h=helpers.getJSONObject(i); long id=h.optLong("data");
-            if(id!=93000000&&id!=93000001)continue;
             int level=(int)number(h,"lvl",0,100);
+            if(level>0)boosts.helpersUnlocked=true;
             long cooldown=h.has("helper_cooldown")?number(h,"helper_cooldown",0,MAX_DURATION):0;
-            if(id==93000000) { boosts.apprenticeLevel=level; boosts.apprenticeReady=cooldown>0?timestamp+cooldown*1000:0; }
-            else { boosts.labLevel=level; boosts.labReady=cooldown>0?timestamp+cooldown*1000:0; }
+            long readyAt=cooldown>0?timestamp+cooldown*1000:0;
+            if(readyAt>boosts.helperReady)boosts.helperReady=readyAt;
+            if(id!=93000000&&id!=93000001)continue;
+            if(id==93000000) { boosts.apprenticeLevel=level; boosts.apprenticeReady=readyAt; }
+            else { boosts.labLevel=level; boosts.labReady=readyAt; }
         }
         int huts = 0, hall = 0;
         JSONArray buildings = root.getJSONArray("buildings");

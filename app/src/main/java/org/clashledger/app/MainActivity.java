@@ -26,7 +26,8 @@ public final class MainActivity extends Activity {
     private int canvas = Color.rgb(12,18,27), surface = Color.rgb(22,31,44), line = Color.rgb(41,54,72), green = Color.rgb(143,219,166);
     private Ledger ledger;
     private LinearLayout content, timerList, tabs;
-    private TextView boostStatus, boostCaption, overview, nextBuilder, nextResearch, reminderStatusView;
+    private TextView boostStatus, boostCaption, helperStatus, starStatus, starCaption, overview, nextBuilder, nextResearch, reminderStatusView;
+    private Button starAction;
     private Typeface displayFace;
     private ImageView boostArtwork;
     private boolean builderBase;
@@ -211,11 +212,28 @@ public final class MainActivity extends Activity {
         boostArtwork=art(R.drawable.ic_clock,0);boost.addView(boostArtwork,lp(58,70));
         LinearLayout potionCopy=column(); potionCopy.setPadding(dp(10),0,dp(6),0); potionCopy.addView(label("POTIONS & HELPERS",0xFFCEB3F4)); space(potionCopy,5);
         potionCopy.addView(title("Your village, boosted",22)); space(potionCopy,5);
+        helperStatus=text("",12,green,true); potionCopy.addView(helperStatus);
         boostStatus=text("",12,0xFFD6C4ED,true); potionCopy.addView(boostStatus);
         boostCaption=text("",10,muted,false); boostCaption.setVisibility(View.VISIBLE); potionCopy.addView(boostCaption);
         boost.addView(potionCopy,new LinearLayout.LayoutParams(0,-2,1));
         boost.addView(iconButton(R.drawable.ic_plus,"Boosts and helpers",this::boostOptions),lp(44,44));
         boost.setOnClickListener(v -> boostOptions()); content.addView(boost);
+        space(content,12);
+
+        LinearLayout starCard=horizontal(); starCard.setPadding(dp(14),dp(11),dp(12),dp(11));
+        touch(starCard,panel(0xFF282633,0xFF1D1D27,0xFF4B4559,16),this::starBonusEditor);
+        LinearLayout starCopy=column(); starCopy.addView(label("STAR BONUS",gold)); space(starCopy,4);
+        starStatus=text("",14,ink,true); starCopy.addView(starStatus); space(starCopy,3);
+        starCaption=text("",10,muted,false); starCopy.addView(starCaption);
+        starCard.addView(starCopy,new LinearLayout.LayoutParams(0,-2,1));
+        starAction=button("Track",()->{
+            long now=System.currentTimeMillis();
+            if(ledger.starBonus.enabled && ledger.starBonus.available(now)>0) {
+                ledger.starBonus.claim(now); changed();
+            } else starBonusEditor();
+        });
+        starCard.addView(starAction,lp(-2,40));
+        content.addView(starCard);
         space(content,16);
 
         tabs=horizontal(); tabs.setPadding(dp(4),dp(4),dp(4),dp(4)); tabs.setBackground(bg(0xFF161F2C,14));
@@ -267,10 +285,40 @@ public final class MainActivity extends Activity {
         nextResearch.setText(research==0?"Available":Upgrade.duration(research));
         nextResearch.setContentDescription((builderBase?"Star Laboratory":"Laboratory")+" next free: "+(research==0?"Available":Upgrade.duration(research)));
         boolean boosted=ledger.boostUntil>now;
+        String availability=ledger.boosts.helperAvailability(ledger.upgrades,now,ledger.boostUntil);
+        helperStatus.setVisibility(availability.isEmpty()?View.GONE:View.VISIBLE);
+        if(!availability.isEmpty()) {
+            long activeEnd=ledger.boosts.activeHelperEnd(ledger.upgrades,now,ledger.boostUntil);
+            long ready=ledger.boosts.nextHelperReady(ledger.upgrades,now,ledger.boostUntil);
+            helperStatus.setText("Helpers · "+availability);
+            helperStatus.setTextColor(activeEnd>now?0xFF81C9DE:ready>now?gold:green);
+        }
         boostStatus.setText(ledger.boosts.summary(now,ledger.boostUntil));
         boostArtwork.setImageResource(Artwork.boost(ledger.boosts,ledger.boostUntil,now));
         String helper="";for(Upgrade u:ledger.upgrades)if(u.remaining(now,ledger.boostUntil)>0&&!u.helperLabel(now).isEmpty())helper+=(helper.isEmpty()?"":"\n")+u.name+" · "+u.helperLabel(now);
         boostCaption.setText(helper.isEmpty()?"Tap to manage potions, helpers & events":helper);
+        if(!ledger.starBonus.enabled) {
+            starStatus.setText("Not tracked · up to 2 stack"); starStatus.setTextColor(ink);
+            starCaption.setText("Manual tracker (not included in game exports)");
+            starAction.setText("Track");
+        } else {
+            int avail=ledger.starBonus.available(now);
+            long nextStar=ledger.starBonus.nextRefillAt(now);
+            long fullAt=ledger.starBonus.fullAt(now);
+            if(avail>=StarBonus.MAX_STACK) {
+                starStatus.setText("2 / 2 ready · stack full"); starStatus.setTextColor(gold);
+                starCaption.setText("Claim in-game so you don't miss the next 24h cycle");
+                starAction.setText("Claim 1");
+            } else if(avail==1) {
+                starStatus.setText("1 / 2 ready · next in "+TimerFormat.format(Math.max(0,nextStar-now),timerStyle())); starStatus.setTextColor(green);
+                starCaption.setText("Tap Claim 1 when done · keeps next timer running");
+                starAction.setText("Claim 1");
+            } else {
+                starStatus.setText("0 / 2 · next in "+TimerFormat.format(Math.max(0,nextStar-now),timerStyle())); starStatus.setTextColor(ink);
+                starCaption.setText(fullAt>now?"2/2 full in "+Upgrade.duration(fullAt-now):"24h refill running");
+                starAction.setText("Edit");
+            }
+        }
         LootSettings lootSettings=new LootSettings(this);
         for(TimerBinding b:bindings) {
             Upgrade u=b.upgrade; long left=u.wallRemaining(now,ledger.boostUntil);
@@ -374,7 +422,11 @@ public final class MainActivity extends Activity {
     private void helperOptions() {
         AlertDialog menu=new AlertDialog.Builder(this).setTitle("Helpers & repeat forecasts").setPositiveButton("Done",null).create();
         LinearLayout f=form();long now=System.currentTimeMillis();
-        f.addView(text("Apprentice L"+ledger.boosts.apprenticeLevel+" · "+(ledger.boosts.apprenticeReady>now?"available in "+Upgrade.duration(ledger.boosts.apprenticeReady-now):"available")+"\nLab Assistant L"+ledger.boosts.labLevel,14,ink,true));
+        String availability=ledger.boosts.helperAvailability(ledger.upgrades,now,ledger.boostUntil);
+        long activeEnd=ledger.boosts.activeHelperEnd(ledger.upgrades,now,ledger.boostUntil);
+        long ready=ledger.boosts.nextHelperReady(ledger.upgrades,now,ledger.boostUntil);
+        f.addView(text("Helpers · "+(availability.isEmpty()?"not unlocked yet":availability),15,activeEnd>now?0xFF81C9DE:ready>now?gold:green,true));
+        f.addView(text("Apprentice L"+ledger.boosts.apprenticeLevel+" · Lab Assistant L"+ledger.boosts.labLevel,13,ink,false));space(f,6);
         f.addView(text("Imported sessions use the helper’s level and active time remaining. Future repeat sessions are forecasts: 1 hour every 23 hours on the assigned upgrade. Re-import if the assignment changes. Goblin jobs cannot receive a manual helper assignment.",12,muted,false));
         CheckBox repeat=new CheckBox(this);repeat.setText("Include future repeat sessions in estimates");repeat.setTextColor(ink);repeat.setChecked(ledger.boosts.repeatHelpers);f.addView(repeat);
         repeat.setOnCheckedChangeListener((b,value)->{ledger.settle(System.currentTimeMillis());ledger.boosts.repeatHelpers=value;changed();});
@@ -382,6 +434,43 @@ public final class MainActivity extends Activity {
             space(f,5);f.addView(button(u.name+(u.helperLevel>0?" · helper L"+u.helperLevel:" · assign"),()->{menu.dismiss();helperEditor(u);}));
         }
         ScrollView sc=new ScrollView(this);sc.addView(f);menu.setView(sc);menu.show();
+    }
+    private void starBonusEditor() {
+        long now=System.currentTimeMillis();
+        int current=ledger.starBonus.enabled?ledger.starBonus.available(now):0;
+        long nextMs=ledger.starBonus.enabled?Math.max(0,ledger.starBonus.nextRefillAt(now)-now):StarBonus.PERIOD_MS;
+        long mins=(nextMs+59999)/60000;
+        LinearLayout f=form();
+        f.addView(text("Clash of Clans exports don't include Star Bonus. You can stack up to 2 daily Star Bonuses (24h per bonus).",12,muted,false));
+        space(f,10);
+        f.addView(label("CURRENTLY READY",gold)); space(f,6);
+        RadioGroup stack=new RadioGroup(this); stack.setOrientation(RadioGroup.HORIZONTAL);
+        RadioButton[] opts=new RadioButton[3];
+        String[] labels={"0 / 2","1 / 2","2 / 2"};
+        for(int i=0;i<3;i++){
+            RadioButton rb=new RadioButton(this); rb.setId(View.generateViewId()); rb.setText(labels[i]); rb.setTextColor(ink);
+            opts[i]=rb; stack.addView(rb);
+            if(i==current)stack.check(rb.getId());
+        }
+        f.addView(stack);
+        EditText hours=field(f,"Hours until next bonus (0–24 · ignored at 2/2)",String.valueOf(current>=2?24:mins/60),true);
+        EditText minutes=field(f,"Minutes (0–59)",String.valueOf(current>=2?0:mins%60),true);
+        ScrollView sc=new ScrollView(this); sc.addView(f);
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle("Star Bonus").setView(sc).setNegativeButton("Cancel",null).setPositiveButton("Save",null);
+        if(ledger.starBonus.enabled) builder.setNeutralButton("Clear",(d,w)->{ledger.starBonus.clear();changed();});
+        AlertDialog d=builder.create();
+        d.setOnShowListener(x->d.getButton(-1).setOnClickListener(v->{
+            try {
+                int selected=0; int checkedId=stack.getCheckedRadioButtonId();
+                for(int i=0;i<3;i++)if(opts[i].getId()==checkedId||opts[i].isChecked())selected=i;
+                int hh=Integer.parseInt(hours.getText().toString()), mm=Integer.parseInt(minutes.getText().toString());
+                if(hh<0||hh>24||mm<0||mm>59||(hh==24&&mm>0))throw new IllegalArgumentException();
+                long rem=(hh*60L+mm)*60000L;
+                ledger.starBonus.setState(selected,rem,System.currentTimeMillis());
+                changed(); d.dismiss();
+            } catch(IllegalArgumentException e) { Toast.makeText(this,"Enter 0–24 hours (max 24h 0m) and 0–59 minutes.",Toast.LENGTH_LONG).show(); }
+        }));
+        d.show();
     }
     private void helperEditor(Upgrade u) {
         LinearLayout f=form();f.addView(text("Assign only after starting the helper in-game. This moves the tracked helper from any other job in the category. Level adds that many work hours per active hour.",12,muted,false));
@@ -392,7 +481,7 @@ public final class MainActivity extends Activity {
         ScrollView sc=new ScrollView(this);sc.addView(f);AlertDialog d=new AlertDialog.Builder(this).setTitle(u.name+" · helper").setView(sc).setNegativeButton("Cancel",null).setPositiveButton("Save",null).create();
         d.setOnShowListener(x->d.getButton(-1).setOnClickListener(v->{try{int l=Integer.parseInt(level.getText().toString()),m=Integer.parseInt(mins.getText().toString()),c=Integer.parseInt(cooldown.getText().toString());if(l<0||l>12||m<0||m>60||c<0||c>1440||(c>0&&c<m))throw new IllegalArgumentException();long t=System.currentTimeMillis();ledger.settle(t);
             for(Upgrade other:ledger.upgrades)if(other==u||(l>0&&other.group.equals(u.group))){other.helperLevel=0;other.helperEnd=0;other.helperNext=0;other.helperRecurrent=false;}
-            u.helperLevel=l;u.helperEnd=m>0?t+m*60000L:0;u.helperNext=c>0?t+c*60000L:m>0?u.helperEnd+22*3600000L:0;u.helperRecurrent=l>0&&recurrent.isChecked();if(l>0){if(u.isBuilder()){ledger.boosts.apprenticeLevel=l;ledger.boosts.apprenticeReady=u.helperNext;}else{ledger.boosts.labLevel=l;ledger.boosts.labReady=u.helperNext;}}changed();d.dismiss();
+            u.helperLevel=l;u.helperEnd=m>0?t+m*60000L:0;u.helperNext=c>0?t+c*60000L:m>0?u.helperEnd+22*3600000L:0;u.helperRecurrent=l>0&&recurrent.isChecked();if(l>0){if(u.isBuilder()){ledger.boosts.apprenticeLevel=l;ledger.boosts.apprenticeReady=u.helperNext;}else{ledger.boosts.labLevel=l;ledger.boosts.labReady=u.helperNext;}ledger.boosts.helperReady=Math.max(ledger.boosts.helperReady,u.helperNext);}changed();d.dismiss();
         }catch(IllegalArgumentException e){level.setError("Level 0–12, active 0–60 min, next 0–1440 min and after active session");}}));d.show();
     }
     private void about() {
@@ -523,6 +612,10 @@ public final class MainActivity extends Activity {
         }
         CheckBox potion=new CheckBox(this); potion.setText("Potions, snacks & event expiry"); potion.setTextColor(ink); potion.setChecked(options.potion); f.addView(potion,lp(-1,44));
         potion.setOnCheckedChangeListener((b,checked)->{options.potion=checked;saveReminderOptions(options);});
+        CheckBox helper=new CheckBox(this); helper.setText("Helper availability"); helper.setTextColor(ink); helper.setChecked(options.helper); f.addView(helper,lp(-1,44));
+        helper.setOnCheckedChangeListener((b,checked)->{options.helper=checked;saveReminderOptions(options);});
+        CheckBox star=new CheckBox(this); star.setText("Star bonus"); star.setTextColor(ink); star.setChecked(options.starBonus); f.addView(star,lp(-1,44));
+        star.setOnCheckedChangeListener((b,checked)->{options.starBonus=checked;saveReminderOptions(options);});
         enabled.setOnCheckedChangeListener((b,checked)->{
             options.enabled=checked;saveReminderOptions(options);
             if(checked && android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
@@ -556,14 +649,17 @@ public final class MainActivity extends Activity {
         CheckBox black=new CheckBox(this);black.setText("Pure black · OLED");black.setTextColor(ink);black.setChecked(DisplaySettings.oled(this));f.addView(black);
         f.addView(text("Black backgrounds in the app and widgets, with readable borders and colored progress.",12,muted,false));space(f,14);
         CheckBox compact=new CheckBox(this);compact.setText("Compact icon-grid widget");compact.setTextColor(ink);compact.setChecked(DisplaySettings.compactWidget(this));f.addView(compact);
+        f.addView(text("Progress rings on upgrade icons, without scrolling. Resize to fit more icons. Any overflow is shown as a more count. Turn off for the detailed list.",12,muted,false));space(f,12);
         CheckBox separate = new CheckBox(this);
         separate.setText("Separate Home Village and Builder Base in widgets");
         separate.setTextColor(ink);
         separate.setChecked(DisplaySettings.separateBases(this));
         f.addView(separate);
-        f.addView(text("Progress rings on upgrade icons, without scrolling. Resize to fit more icons. Any overflow is shown as a more count. Turn off for the detailed list.",12,muted,false));
-        new AlertDialog.Builder(this).setTitle("Appearance & widget layout").setView(f).setNegativeButton("Cancel",null).setPositiveButton("Save",(d,w)->{
-            getSharedPreferences("display",0).edit().putBoolean("oled",black.isChecked()).putBoolean("compactWidget",compact.isChecked()).putBoolean("separateBases",separate.isChecked()).apply();
+        f.addView(text("With 2+ villages, tap All 5 ▸ on any widget to switch that widget to your five soonest upgrades, or add Next Upgrades Across All Villages as its own widget.",12,muted,false));
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(f);
+        new AlertDialog.Builder(this).setTitle("Appearance & widget layout").setView(scroll).setNegativeButton("Cancel",null).setPositiveButton("Save",(d,w)->{
+            getSharedPreferences("display",0).edit().putBoolean("oled",black.isChecked()).putBoolean("compactWidget",compact.isChecked()).putBoolean("separateBases",separate.isChecked()).remove("widgetLayout").apply();
             UpgradeWidget.refresh(this);recreate();
         }).show();
     }

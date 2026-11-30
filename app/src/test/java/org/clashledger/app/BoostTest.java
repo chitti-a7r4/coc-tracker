@@ -109,4 +109,20 @@ public class BoostTest {
             assertEquals(0,u.remaining(T+finish,builderEnd));assertTrue(u.remaining(T+finish-1,builderEnd)>0);
         }
     }
+
+    @Test public void helperAvailabilityReportsActiveCooldownAndReady() throws Exception {
+        String text=new String(getClass().getResourceAsStream("/helper-export.json").readAllBytes(),StandardCharsets.UTF_8);
+        JSONObject names=new JSONObject(new String(getClass().getResourceAsStream("/item_names.json").readAllBytes(),StandardCharsets.UTF_8));
+        VillageImport data=new VillageImport(text,names,T);
+        assertEquals("Active · 42m left",data.boosts.helperAvailability(data.upgrades,T,data.boostUntil));
+        assertEquals("Ready in 22h 0m",data.boosts.helperAvailability(data.upgrades,T+2494000L,data.boostUntil));
+        assertEquals("Available now",data.boosts.helperAvailability(data.upgrades,T+81694000L,data.boostUntil));
+        BoostState alchemistOnly=new BoostState();
+        assertEquals("",alchemistOnly.helperAvailability(java.util.List.of(),T,0));
+        VillageImport cooldownOnAlchemist=new VillageImport(
+            "{\"tag\":\"#TEST123\",\"timestamp\":"+(T/1000)+",\"helpers\":[{\"data\":93000002,\"lvl\":5,\"helper_cooldown\":3600}],\"buildings\":[]}",
+            names,T);
+        assertEquals("Ready in 1h 0m",cooldownOnAlchemist.boosts.helperAvailability(cooldownOnAlchemist.upgrades,T,0));
+        assertEquals("Available now",cooldownOnAlchemist.boosts.helperAvailability(cooldownOnAlchemist.upgrades,T+3600000L,0));
+    }
 }

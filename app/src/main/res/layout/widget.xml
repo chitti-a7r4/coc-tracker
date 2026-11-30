@@ -15,5 +15,8 @@
         <Chronometer android:id="@+id/boost_clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textStyle="bold" android:textColor="#E7D9F8" android:visibility="gone"/>
     </LinearLayout>
     <ListView android:id="@+id/rows" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@android:color/transparent" android:dividerHeight="4dp" android:scrollbars="none"/>
-    <TextView android:id="@+id/footer" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="OPEN VILLAGE  ↗" android:textSize="10sp" android:textStyle="bold" android:textColor="#A4B0C1" android:paddingTop="8dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="8dp">
+        <TextView android:id="@+id/footer" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="OPEN VILLAGE  ↗" android:textSize="10sp" android:textStyle="bold" android:textColor="#A4B0C1" android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/mode_toggle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ALL 5 ▸" android:textColor="#F2C46C" android:textSize="10sp" android:textStyle="bold" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:background="@drawable/widget_row_bg" android:contentDescription="Show next five upgrades across all villages" android:visibility="gone"/>
+    </LinearLayout>
 </LinearLayout>

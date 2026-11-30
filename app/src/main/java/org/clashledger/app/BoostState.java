@@ -2,6 +2,7 @@ package org.clashledger.app;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+import java.util.List;
 
 /** Absolute boost windows. Imported work already includes duration discounts. */
 public final class BoostState {
@@ -12,9 +13,44 @@ public final class BoostState {
     public long eventStart,eventEnd;
     public double eventRate=1;
     public String eventGroup="Builders";
-    public boolean repeatHelpers;
+    public boolean repeatHelpers, helpersUnlocked;
     public int apprenticeLevel,labLevel;
-    public long apprenticeReady,labReady;
+    public long apprenticeReady,labReady,helperReady;
+
+    public long nextHelperReady(List<Upgrade> upgrades, long now, long builderEnd) {
+        long ready = Math.max(helperReady, Math.max(apprenticeReady, labReady));
+        if (upgrades != null) {
+            for (Upgrade u : upgrades) {
+                if (u.remaining(now, builderEnd) > 0 && u.helperNext > ready) ready = u.helperNext;
+            }
+        }
+        return ready;
+    }
+
+    public long activeHelperEnd(List<Upgrade> upgrades, long now, long builderEnd) {
+        long activeEnd = 0;
+        if (upgrades != null) {
+            for (Upgrade u : upgrades) {
+                if (u.remaining(now, builderEnd) > 0 && u.helperEnd > now && u.helperEnd > activeEnd) {
+                    activeEnd = u.helperEnd;
+                }
+            }
+        }
+        return activeEnd;
+    }
+
+    public boolean hasAnyHelper() {
+        return helpersUnlocked || apprenticeLevel > 0 || labLevel > 0 || helperReady > 0 || apprenticeReady > 0 || labReady > 0;
+    }
+
+    public String helperAvailability(List<Upgrade> upgrades, long now, long builderEnd) {
+        long activeEnd = activeHelperEnd(upgrades, now, builderEnd);
+        if (activeEnd > now) return "Active · " + Upgrade.duration(activeEnd - now) + " left";
+        long ready = nextHelperReady(upgrades, now, builderEnd);
+        if (ready > now) return "Ready in " + Upgrade.duration(ready - now);
+        return hasAnyHelper() ? "Available now" : "";
+    }
+
     public double rate(String group,long time,long builderEnd) {
         double speed=1;
         if(group.equals("Builders")) speed=Math.max(time<builderEnd?10:1,time<ends[2]?2:1);
@@ -45,14 +81,14 @@ public final class BoostState {
     public JSONObject json() throws JSONException {
         JSONObject o=new JSONObject(); for(int i=0;i<ends.length;i++)o.put(KEYS[i],ends[i]);
         return o.put("eventStart",eventStart).put("eventEnd",eventEnd).put("eventRate",eventRate).put("eventGroup",eventGroup)
-            .put("repeatHelpers",repeatHelpers).put("apprenticeLevel",apprenticeLevel).put("labLevel",labLevel)
-            .put("apprenticeReady",apprenticeReady).put("labReady",labReady);
+            .put("repeatHelpers",repeatHelpers).put("helpersUnlocked",helpersUnlocked).put("apprenticeLevel",apprenticeLevel).put("labLevel",labLevel)
+            .put("apprenticeReady",apprenticeReady).put("labReady",labReady).put("helperReady",helperReady);
     }
     public static BoostState read(JSONObject o) {
         BoostState s=new BoostState(); if(o==null)return s;
         for(int i=0;i<s.ends.length;i++)s.ends[i]=o.optLong(KEYS[i]);
         s.eventStart=o.optLong("eventStart");s.eventEnd=o.optLong("eventEnd");s.eventRate=o.optDouble("eventRate",1);s.eventGroup=o.optString("eventGroup","Builders");
-        s.repeatHelpers=o.optBoolean("repeatHelpers");s.apprenticeLevel=o.optInt("apprenticeLevel");s.labLevel=o.optInt("labLevel");
-        s.apprenticeReady=o.optLong("apprenticeReady");s.labReady=o.optLong("labReady");return s;
+        s.repeatHelpers=o.optBoolean("repeatHelpers");s.helpersUnlocked=o.optBoolean("helpersUnlocked");s.apprenticeLevel=o.optInt("apprenticeLevel");s.labLevel=o.optInt("labLevel");
+        s.apprenticeReady=o.optLong("apprenticeReady");s.labReady=o.optLong("labReady");s.helperReady=o.optLong("helperReady");return s;
     }
 }

@@ -48,9 +48,9 @@ Resize the widget to fit your home screen. The default **detailed list** scrolls
 
 Prefer a smaller tile? Open **Settings → Appearance & widget layout → Compact icon-grid widget**. Each upgrade gets its game icon, a progress ring and one countdown. The grid does not scroll; it fits whole tiles to the widget size and shows **+N more** when space runs out. Ongoing upgrades come first. Tap an icon to edit that timer, or tap the footer to open the full queue. Resize the widget to show more icons.
 
-Choose **Next Upgrades Across All Villages** in the widget picker for a list of the five soonest active timers across your saved accounts. Each row shows the village, upgrade and remaining time. You can also add it from the lock-screen widget picker on devices that offer one.
+With two or more saved villages, tap **All 5 ▸** right on any village widget to flip that widget to your five soonest upgrades across all accounts (and **Village ▸** to flip back)—without losing your village layout. You can also add **Next Upgrades Across All Villages** as its own widget from the app or widget picker (including lock-screen widgets on devices that offer them).
 
-Enable **Settings → Appearance & widget layout → Separate Home Village and Builder Base in widgets** to group the two bases with extra spacing in the single-village widget. The all-villages widget keeps chronological order and draws a line when consecutive upgrades belong to different base types.
+Enable **Settings → Appearance & widget layout → Separate Home Village and Builder Base in widgets** to group the two bases with extra spacing in the single-village widget. The all-villages view keeps chronological order and draws a line when consecutive upgrades belong to different base types.
 
 The compact layout preference applies to the single-village widget. Rings refresh with the widget; Clock countdowns tick between refreshes.
 
@@ -76,10 +76,13 @@ The overview’s third summary card is now **Next lab**, replacing the old Ready
 
 ## New in 1.5.0
 
-- **Next Upgrades Across All Villages** shows your five soonest timers. You can also separate Home Village and Builder Base entries in widget appearance settings.
-- Crafted module timers for **Hot Candle**, **Hero Hunter**, and **Cake-A-Pult** show the defense artwork and module name. The update recognizes existing imported timers with generated labels.
+- **Next Upgrades Across All Villages & per-widget `All 5 ▸` toggle.** Pin **Next Upgrades Across All Villages** as its own home-screen or lock-screen widget (with item artwork, village names, countdowns, and tap-to-edit links), or tap **All 5 ▸** directly on any village widget when 2+ villages are saved to flip that widget between your village and your five soonest timers.
+- **Compact widget & icon polish.** Centered progress-ring icons without harsh cropping, inline header buttons with tighter spacing for village names, and **Separate Home Village and Builder Base in widgets** in appearance settings.
+- **Crafted defense artwork & labels.** Module timers for **Hot Candle**, **Hero Hunter**, and **Cake-A-Pult** show the defense artwork and module name, with cropped sprites centered cleanly inside compact rings. Existing imported timers with generated labels update automatically while preserving custom labels.
+- **Linked helper availability & reminder.** Shows one live **Helpers** status header (`Available now`, `Ready in …`, or `Active`) on the **Potions & Helpers** card and in **Boosts & helpers**, plus a **Helper availability** notification option under **Alarms & notifications**.
+- **Star Bonus tracker.** Track daily Star Bonuses manually (up to a **2/2** stack on a 24-hour cycle, preserved across JSON re-imports) with a one-tap **Claim 1** button and **Star bonus** notifications (since game exports do not include Star Bonus).
 
-[Full 1.5.0 release notes](docs/RELEASE_1.5.0.md)
+[Full 1.5.0 release notes](docs/RELEASE_1.5.0.md) · [1.4.0 release notes](docs/RELEASE_1.4.0.md) · [1.3.0 release notes](docs/RELEASE_1.3.0.md)
 
 ## New in 1.4.0
 
@@ -147,7 +150,7 @@ Detailed-list screenshots from **v1.1.2** on the Android emulator, using demo vi
 - Home Village builders, heroes, crafted-defense modules, laboratory research, and pets.
 - Builder Base upgrades and Star Laboratory research.
 - Goblin builder and researcher jobs alongside your normal slots.
-- Supported potions, snacks, helper assignments, and manual event adjustments.
+- Supported potions, snacks, linked helper availability, manual event adjustments, and daily Star Bonus stacks (up to 2).
 - Remaining time, target levels, finish dates, and builder availability.
 
 Use the **Home Village** and **Builder Base** tabs to switch queues and their next-builder / next-lab summaries. Tap an upgrade to edit it, enter zero remaining time to mark it ready, or long-press it to remove its local timer. Use **+ Add** for a manual upgrade.
@@ -171,11 +174,15 @@ Use a potion or snack **in Clash of Clans first**, then import a fresh export or
 
 **Pet Potion import is still being verified.** If an active Pet Potion is missing after import, record its remaining time manually.
 
-### Builder’s Apprentice and Lab Assistant
+### Builder’s Apprentice, Lab Assistant, and helper availability
 
-Active assignments are imported when the export includes their level and remaining work session. Open **Builder’s Apprentice / Lab Assistant** to review or correct an assignment.
+Active assignments and shared helper cooldowns are imported from the export’s `helpers` data. A single **Helpers** availability header on the **Potions & Helpers** card (and in **Boosts & helpers**) shows whether your linked helpers are available now, cooling down, or actively working. Open **Builder’s Apprentice / Lab Assistant** to review or correct an assignment.
 
-**Include future repeat sessions in estimates** is optional and starts off. Enable it to forecast repeat work on the same upgrade. These future sessions are estimates—import again if you change the helper's assignment in-game. Other helper types are not currently modeled.
+**Include future repeat sessions in estimates** is optional and starts off. Enable it to forecast repeat work on the same upgrade. These future sessions are estimates—import again if you change the helper's assignment in-game.
+
+### Star Bonus tracker
+
+Clash of Clans exports do not include Star Bonus timers, so the **Star Bonus** card below **Potions & Helpers** lets you track your daily 24-hour cycle manually (stacking up to **2/2**). Tap **Track** or the card to set your current ready count (`0/2`, `1/2`, or `2/2`) and remaining time, and tap **Claim 1** when you earn one in-game—claiming from `2/2` starts a 24h timer, while claiming from `1/2` preserves the running timer for the second bonus. Star Bonus state stays per village and survives JSON re-imports.
 
 ### Event adjustments
 
@@ -188,7 +195,7 @@ An exported timer may already include Hammer Jam, Gold Pass, or another discount
 Open the **gear icon → Alarms & notifications**, then turn on **Enable reminders**.
 
 - Choose **quiet notifications**, **notification sound**, or an **alarm tone**.
-- Choose vibration and which upgrade categories or boost expiries should alert you.
+- Choose vibration and which upgrade categories, boost expiries, **Helper availability**, or **Star bonus** milestones should alert you.
 - Allow notifications if Android asks.
 - Use **Precise alarm timing** to allow more timely alerts. Without it, Android may delay delivery.
 - Tap **Choose custom reminder sound** to select a ringtone/alarm sound, pick an audio file, or return to the system default. Notification and alarm modes keep separate choices. Keep custom audio files available on your phone.
@@ -260,7 +267,7 @@ Run the checks before opening a pull request:
 
 On Windows, use `gradlew.bat`. The project uses Gradle 8.13, Android Gradle Plugin 8.13.2, and Java 17 source compatibility. Release builds need your own signing configuration; keep signing keys out of the repository. Updates must use the same signing key as the installed app.
 
-There are **92 unit tests** covering timer calculations, imports, boosts, helper forecasts, countdown formats, reminder planning, account migration/isolation, research summaries and compact-widget sizing. See [validation notes and known limits](docs/VALIDATION.md) for the scope of testing. Contributions for real-device testing, export compatibility, accessibility, and timer accuracy are welcome.
+There are **114 unit tests** covering timer calculations, imports, boosts, helper availability and forecasts, Star Bonus stacking, countdown formats, reminder planning, account migration/isolation, research summaries and compact-widget sizing. See [validation notes and known limits](docs/VALIDATION.md) for the scope of testing. Contributions for real-device testing, export compatibility, accessibility, and timer accuracy are welcome.
 
 </details>
 

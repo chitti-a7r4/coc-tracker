@@ -78,4 +78,44 @@ public class ReminderPlanTest {
         assertEquals(3300000,regular.get(0).remaining);assertEquals(60000,boosted.get(0).remaining);
         assertNotEquals(boosted.get(0).key,ReminderPlan.events(List.of(u),"B",NOW+3600000,NOW,Set.of("Builders"),false,u.boosts,5).get(0).key);
     }
+
+    @Test public void helperAvailabilitySchedulesAndDeliversOnce() {
+        BoostState s=new BoostState();s.helperReady=NOW+60000;
+        assertTrue(ReminderPlan.events(List.of(),"#A",0,NOW,Set.of(),false,false,s,0).isEmpty());
+        List<ReminderPlan.Event> events=ReminderPlan.events(List.of(),"#A",0,NOW,Set.of(),false,true,s,0);
+        assertEquals(1,events.size());
+        assertEquals("Helpers are ready",events.get(0).title);
+        assertEquals(60000,events.get(0).remaining);
+        ReminderPlan armed=new ReminderPlan(events,Map.of(),NOW,true);
+        assertTrue(armed.due.isEmpty());
+        assertEquals(Long.valueOf(NOW+60000),armed.armed.get("#A|helper|"+(NOW+60000)));
+        List<ReminderPlan.Event> readyEvents=ReminderPlan.events(List.of(),"#A",0,NOW+60000,Set.of(),false,true,s,0);
+        ReminderPlan due=new ReminderPlan(readyEvents,armed.armed,NOW+60000,true);
+        assertEquals(1,due.due.size());
+        assertTrue(new ReminderPlan(readyEvents,due.armed,NOW+61000,true).due.isEmpty());
+        assertTrue(new ReminderPlan(readyEvents,Map.of(),NOW+60000,true).due.isEmpty());
+    }
+
+    @Test public void starBonusSchedulesBothRefillsAndDeliversEachOnce() {
+        StarBonus star=new StarBonus();star.setState(0,3600000L,NOW);
+        List<ReminderPlan.Event> atStart=ReminderPlan.events(List.of(),"#A",0,NOW,Set.of(),false,false,true,new BoostState(),star,0);
+        assertEquals(2,atStart.size());
+        assertEquals("Star Bonus ready (1/2)",atStart.get(0).title);
+        assertEquals("Star Bonus stack full (2/2)",atStart.get(1).title);
+        ReminderPlan armed=new ReminderPlan(atStart,Map.of(),NOW,true);
+        assertTrue(armed.due.isEmpty());
+        // At +1h, first Star Bonus fires once and 2/2 stays armed
+        long t1=NOW+3600000L;
+        List<ReminderPlan.Event> atOne=ReminderPlan.events(List.of(),"#A",0,t1,Set.of(),false,false,true,new BoostState(),star,0);
+        ReminderPlan dueOne=new ReminderPlan(atOne,armed.armed,t1,true);
+        assertEquals(1,dueOne.due.size());
+        assertEquals("Star Bonus ready (1/2)",dueOne.due.get(0).title);
+        // At +25h, second Star Bonus (stack full) fires once
+        long t2=NOW+25*3600000L;
+        List<ReminderPlan.Event> atTwo=ReminderPlan.events(List.of(),"#A",0,t2,Set.of(),false,false,true,new BoostState(),star,0);
+        ReminderPlan dueTwo=new ReminderPlan(atTwo,dueOne.armed,t2,true);
+        assertEquals(1,dueTwo.due.size());
+        assertEquals("Star Bonus stack full (2/2)",dueTwo.due.get(0).title);
+        assertTrue(new ReminderPlan(atTwo,dueTwo.armed,t2+1000,true).due.isEmpty());
+    }
 }
